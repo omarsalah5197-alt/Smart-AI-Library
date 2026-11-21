@@ -62,7 +62,7 @@ Smart-AI-Library/
 ### 1. Clone the Repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/omarsalah5197-alt/Smart-AI-Library.git
 cd Smart-AI-Library
 ```
 
