@@ -5,7 +5,10 @@ from flask import Flask
 def create_app():
     app = Flask(__name__)
 
-    app.secret_key = os.environ.get("SECRET_KEY")
+    app.secret_key = os.environ.get(
+    "SECRET_KEY",
+    "smart-library-local-development-key"
+)
     app.config.update(
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Lax",

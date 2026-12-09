@@ -3,9 +3,9 @@ from sentence_transformers import SentenceTransformer, util
 from functools import lru_cache
 
 model = SentenceTransformer(
-    "paraphrase-multilingual-MiniLM-L12-v2"
+    "paraphrase-multilingual-MiniLM-L12-v2",
+    local_files_only=True
 )
-
 
 @lru_cache(maxsize=32)
 def get_book_embeddings(book_texts):
