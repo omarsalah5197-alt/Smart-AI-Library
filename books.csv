@@ -1,0 +1,41 @@
+id,title,author,category,description
+1,Introduction to Algorithms,Thomas Cormen,Computer Science,Comprehensive guide to algorithms covering sorting graphs dynamic programming and complexity analysis
+2,Artificial Intelligence: A Modern Approach,Stuart Russell,Artificial Intelligence,Covers intelligent agents search constraint satisfaction logic planning machine learning and probabilistic reasoning
+3,Clean Code,Robert Martin,Software Engineering,Practical guide to writing readable maintainable code with good naming functions and refactoring
+4,Python Crash Course,Eric Matthes,Programming,Hands-on introduction to Python programming with projects including games data visualization and web apps
+5,Deep Learning,Ian Goodfellow,Artificial Intelligence,Neural networks backpropagation convolutional and recurrent models and modern deep learning methods
+6,Hands-On Machine Learning,Aurelien Geron,Machine Learning,Practical machine learning with Python covering classification regression neural networks and model training
+7,Database System Concepts,Abraham Silberschatz,Databases,Relational databases SQL transactions indexing and database design principles
+8,Computer Networks,Andrew Tanenbaum,Networking,Network layers protocols TCP IP routing internet architecture and security basics
+9,Operating System Concepts,Abraham Silberschatz,Operating Systems,Processes threads memory management file systems scheduling and concurrency in operating systems
+10,Design Patterns,Erich Gamma,Software Engineering,Reusable object oriented design patterns for building flexible and maintainable software
+11,The Pragmatic Programmer,Andrew Hunt,Software Engineering,Practical advice for developers about debugging automation tools career and craftsmanship
+12,Data Science from Scratch,Joel Grus,Data Science,Learn data science with Python building statistics machine learning and data analysis tools from scratch
+13,Python for Data Analysis,Wes McKinney,Data Science,Data manipulation cleaning and analysis using pandas numpy and Python
+14,Pattern Recognition and Machine Learning,Christopher Bishop,Machine Learning,Probabilistic approach to pattern recognition classification clustering and statistical learning
+15,Cybersecurity Essentials,Charles Brooks,Cybersecurity,Introduction to security threats encryption network defense and protecting information systems
+16,Cryptography and Network Security,William Stallings,Cybersecurity,Encryption algorithms keys authentication and securing communication over networks
+17,Discrete Mathematics,Kenneth Rosen,Mathematics,Logic sets graphs counting proofs and mathematical foundations for computer science
+18,Linear Algebra and Its Applications,Gilbert Strang,Mathematics,Vectors matrices eigenvalues and linear transformations with applications in science and engineering
+19,Probability and Statistics for Engineers,Ronald Walpole,Mathematics,Probability distributions statistical inference hypothesis testing and regression for engineering
+20,Calculus Early Transcendentals,James Stewart,Mathematics,Limits derivatives integrals and series with applications for science students
+21,Physics for Scientists and Engineers,Raymond Serway,Physics,Mechanics waves thermodynamics electricity and magnetism explained with problems
+22,Organic Chemistry,Paula Bruice,Chemistry,Structure reactions and mechanisms of organic compounds for chemistry students
+23,Biology Concepts and Connections,Neil Campbell,Biology,Cells genetics evolution and ecology introduction to life sciences
+24,Principles of Economics,Gregory Mankiw,Economics,Supply demand markets inflation and economic policy explained for beginners
+25,Business Strategy Fundamentals,Michael Porter,Business,Competitive advantage market analysis and strategic planning for companies
+26,Marketing Management,Philip Kotler,Business,Customer needs branding pricing and digital marketing strategies
+27,Atomic Habits,James Clear,Self Development,Build good habits break bad ones and improve productivity with small daily changes
+28,Deep Work,Cal Newport,Self Development,Focus without distraction to produce valuable work and improve productivity
+29,Thinking Fast and Slow,Daniel Kahneman,Psychology,How the mind makes decisions biases intuition and rational thinking
+30,Sapiens,Yuval Harari,History,A brief history of humankind from early humans to modern society
+31,The Great Gatsby,F Scott Fitzgerald,Literature,Classic novel about wealth love ambition and the American dream in the 1920s
+32,One Hundred Years of Solitude,Gabriel Garcia Marquez,Literature,Family saga of magical realism love and history in a Latin American town
+33,Dune,Frank Herbert,Science Fiction,Epic science fiction about politics ecology and war on a desert planet
+34,Foundation,Isaac Asimov,Science Fiction,Science fiction about the fall of a galactic empire and a plan to save civilization using mathematics
+35,I Robot,Isaac Asimov,Science Fiction,Stories about robots artificial intelligence ethics and the three laws of robotics
+36,Superintelligence,Nick Bostrom,Artificial Intelligence,Discussion of the future risks and ethics of advanced artificial intelligence and machines
+37,Life 3.0,Max Tegmark,Artificial Intelligence,How artificial intelligence will change society work ethics and the future of life
+38,Natural Language Processing with Python,Steven Bird,Artificial Intelligence,Text processing tokenization classification and language analysis using Python and NLTK
+39,Computer Vision: Algorithms and Applications,Richard Szeliski,Artificial Intelligence,Image processing feature detection recognition and geometry for computer vision systems
+40,Web Development with HTML CSS and JavaScript,Jon Duckett,Programming,Build websites and web applications using HTML CSS and JavaScript step by step

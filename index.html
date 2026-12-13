@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Smart AI Library</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout concept: a catalog-card feel. Profile panel on the left, ranked results on the right, full catalog below.
+   Call numbers (Dewey class + author letters) are the one detail only a library would have. */
+:root{
+  --bg:#f3f6f8; --surface:#ffffff; --fg:#13202b; --muted:#55687a; --line:#d8e0e7;
+  --accent:#0d6a73; --accent-soft:#dcefef; --on-accent:#ffffff;
+  --font-head:'Space Grotesk',system-ui,sans-serif;
+  --font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e151b; --surface:#161f27; --fg:#e7eef3; --muted:#92a4b3; --line:#27343f;
+    --accent:#52c3cb; --accent-soft:#12303a; --on-accent:#062429; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e151b; --surface:#161f27; --fg:#e7eef3; --muted:#92a4b3; --line:#27343f;
+  --accent:#52c3cb; --accent-soft:#12303a; --on-accent:#062429; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  background:var(--bg); color:var(--fg); font:15px/1.55 var(--font-body);
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+  padding-block:28px 56px;
+}
+.wrap{max-width:1080px; margin:0 auto; display:flex; flex-direction:column; gap:32px}
+h1,h2,h3{font-family:var(--font-head); margin:0; text-wrap:balance; line-height:1.2}
+h1{font-size:2rem; letter-spacing:-0.01em}
+h2{font-size:1.2rem}
+h3{font-size:.75rem; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); font-family:var(--font-body); font-weight:600}
+p{margin:0}
+.top{display:flex; flex-wrap:wrap; gap:8px 24px; align-items:flex-end; justify-content:space-between}
+.top .sub{color:var(--muted); max-width:56ch; margin-top:6px}
+.tag{font-family:var(--font-mono); font-size:.78rem; color:var(--accent); background:var(--accent-soft); padding:4px 10px; border-radius:4px}
+
+.layout{display:grid; gap:24px; grid-template-columns:minmax(0,320px) minmax(0,1fr); align-items:start}
+@media (max-width:820px){ .layout{grid-template-columns:minmax(0,1fr)} }
+
+.panel{background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:18px; display:flex; flex-direction:column; gap:14px; min-width:0}
+@media (min-width:821px){ .panel{position:sticky; top:16px} }
+label{font-size:.85rem; font-weight:600}
+input[type=text]{
+  width:100%; font:inherit; color:var(--fg); background:var(--bg);
+  border:1px solid var(--line); border-radius:6px; padding:10px 12px; margin-top:6px;
+}
+input[type=text]::placeholder{color:var(--muted)}
+:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+.chips{display:flex; flex-wrap:wrap; gap:6px}
+.chip{
+  font:inherit; font-size:.8rem; color:var(--fg); background:transparent;
+  border:1px solid var(--line); border-radius:999px; padding:3px 10px; cursor:pointer;
+}
+.chip:hover{border-color:var(--accent); color:var(--accent)}
+.hist{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px}
+.hist li{display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:.88rem; background:var(--bg); border-radius:6px; padding:6px 8px 6px 10px}
+.hist li.empty{color:var(--muted); background:none; padding:0}
+.hist span{min-width:0; overflow-wrap:anywhere}
+.x{font:inherit; line-height:1; color:var(--muted); background:none; border:0; cursor:pointer; padding:4px 6px; border-radius:4px}
+.x:hover{color:var(--fg)}
+.btn{font:inherit; font-weight:600; border-radius:6px; padding:9px 14px; cursor:pointer; border:1px solid var(--line); background:transparent; color:var(--fg)}
+.btn.primary{background:var(--accent); color:var(--on-accent); border-color:var(--accent)}
+.btn.small{font-size:.8rem; padding:5px 10px; font-weight:500}
+.btn:hover{border-color:var(--accent)}
+.row{display:flex; gap:8px; flex-wrap:wrap}
+
+.results{min-width:0}
+.res-head{display:flex; flex-wrap:wrap; gap:6px 16px; align-items:baseline; justify-content:space-between; margin-bottom:10px}
+.res-head p{color:var(--muted); font-size:.88rem}
+.list{list-style:none; margin:0; padding:0; background:var(--surface); border:1px solid var(--line); border-radius:10px}
+.res{display:grid; grid-template-columns:auto minmax(0,1fr) 92px; gap:6px 14px; padding:16px 18px; border-top:1px solid var(--line)}
+.res:first-child{border-top:0}
+.rank{font-family:var(--font-mono); color:var(--muted); font-size:.85rem; padding-top:3px}
+.res .body{min-width:0; display:flex; flex-direction:column; gap:4px}
+.res h3.t{font-size:1.02rem; text-transform:none; letter-spacing:0; color:var(--fg); font-family:var(--font-head); font-weight:700}
+.meta{display:flex; flex-wrap:wrap; gap:2px 12px; color:var(--muted); font-size:.85rem}
+.call{font-family:var(--font-mono); color:var(--accent)}
+.why{font-size:.85rem; color:var(--muted)}
+.why b{color:var(--fg); font-weight:600}
+.desc{font-size:.88rem; color:var(--muted)}
+.score{text-align:right; display:flex; flex-direction:column; gap:6px; align-items:flex-end}
+.pct{font-family:var(--font-head); font-weight:700; font-size:1.3rem; font-variant-numeric:tabular-nums}
+.bar{width:72px; height:5px; background:var(--accent-soft); border-radius:3px; overflow:hidden}
+.bar i{display:block; height:100%; background:var(--accent)}
+@media (max-width:520px){
+  .res{grid-template-columns:auto minmax(0,1fr)}
+  .score{grid-column:2; flex-direction:row; align-items:center; justify-content:flex-start; gap:10px}
+}
+.empty-state{padding:28px 18px; color:var(--muted)}
+
+.catalog{display:flex; flex-direction:column; gap:12px}
+.cat-head{display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; justify-content:space-between}
+.cat-head input{max-width:320px; margin-top:0}
+.cat{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 12px; align-items:center; padding:10px 16px; border-top:1px solid var(--line)}
+.cat:first-child{border-top:0}
+.cat .name{min-width:0; overflow-wrap:anywhere}
+.cat .name small{display:block; color:var(--muted); font-size:.82rem}
+.btn[aria-pressed="true"]{background:var(--accent-soft); border-color:var(--accent); color:var(--accent)}
+
+.how{color:var(--muted); font-size:.9rem; max-width:80ch; display:flex; flex-direction:column; gap:6px}
+.how h2{color:var(--fg)}
+.sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:no-preference){ .bar i{transition:width .25s ease} }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Smart AI Library</h1>
+      <p class="sub">Tell it what you like to read. It ranks 40 books by how closely their words match yours.</p>
+    </div>
+    <span class="tag">TF-IDF + cosine similarity &middot; Python</span>
+  </header>
+
+  <main class="layout">
+    <section class="panel" aria-labelledby="profile-h">
+      <h2 id="profile-h">Your profile</h2>
+      <div>
+        <label for="interests">Interests</label>
+        <input id="interests" type="text" value="machine learning and python" autocomplete="off" placeholder="e.g. cybersecurity, robots, economics">
+      </div>
+      <div class="chips" aria-label="Example interests">
+        <button class="chip" data-act="example" data-text="cybersecurity encryption">cybersecurity</button>
+        <button class="chip" data-act="example" data-text="science fiction robots">science fiction</button>
+        <button class="chip" data-act="example" data-text="economics markets business">economics</button>
+        <button class="chip" data-act="example" data-text="web development javascript">web development</button>
+      </div>
+      <div>
+        <h3>Borrowed before</h3>
+        <ul id="history" class="hist" style="margin-top:8px"></ul>
+      </div>
+      <div class="row">
+        <button id="go" class="btn primary" data-act="go">Recommend books</button>
+        <button class="btn" data-act="clear">Clear</button>
+      </div>
+    </section>
+
+    <section class="results" aria-live="polite">
+      <div class="res-head">
+        <h2 id="res-title">Recommended for you</h2>
+        <p id="res-note"></p>
+      </div>
+      <ol id="results" class="list"></ol>
+    </section>
+  </main>
+
+  <section class="catalog" aria-labelledby="cat-h">
+    <div class="cat-head">
+      <h2 id="cat-h">Catalog</h2>
+      <label class="sr" for="filter">Filter the catalog</label>
+      <input id="filter" type="text" placeholder="Filter by title, author or category" autocomplete="off">
+    </div>
+    <ul id="catalog" class="list"></ul>
+  </section>
+
+  <section class="how">
+    <h2>How it works</h2>
+    <p>Every book is turned into a vector of weighted words taken from its title, category and description. Words that appear in few books weigh more (TF-IDF).</p>
+    <p>The ranking runs in Python (recommender.py), served by server.py. Your profile is built the same way from your interests, which count double, plus the books you marked as borrowed. Each book is scored by the cosine of the angle between its vector and your profile.</p>
+    <p>"Matched on" shows the words that added the most to a book's score. Call numbers are Dewey classes plus the first letters of the author's surname.</p>
+  </section>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let BOOKS = [], byId = new Map(), reqSeq = 0, similarId = null;
+const borrowed = new Set();
+
+async function api(path, body){
+  const r = await fetch(path, body ? {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)} : undefined);
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return r.json();
+}
+
+async function renderResults(){
+  const seq = ++reqSeq;
+  const interests = similarId ? "" : $("interests").value;
+  const ids = similarId ? [similarId] : [...borrowed];
+  let list;
+  try {
+    list = (await api("/api/recommend", {interests: interests, borrowed: ids})).results;
+  } catch (e) {
+    if (seq === reqSeq) $("results").innerHTML = '<li class="empty-state">Could not reach the Python server. Make sure <code>python server.py</code> is running.</li>';
+    return;
+  }
+  if (seq !== reqSeq) return;
+  let title, note;
+  if (similarId){
+    title = "Similar to " + byId.get(similarId).title;
+    note = '<button class="btn small" data-act="back">Back to my profile</button>';
+  } else {
+    title = "Recommended for you";
+    note = list.length ? "Top " + list.length + " of " + (BOOKS.length - borrowed.size) + " books" : "";
+  }
+  $("res-title").textContent = title;
+  $("res-note").innerHTML = note;
+  if (!list.length){
+    const empty = !$("interests").value.trim() && !borrowed.size;
+    $("results").innerHTML = '<li class="empty-state">' + (empty
+      ? "Type your interests or mark a book as borrowed to get recommendations."
+      : "No books match those words. Try a topic or a subject, such as networks, history or statistics.") + "</li>";
+    return;
+  }
+  $("results").innerHTML = list.map((r, k) => {
+    const b = byId.get(r.id), pct = Math.round(r.score * 100);
+    return '<li class="res">' +
+      '<span class="rank">' + (k + 1) + '</span>' +
+      '<div class="body"><h3 class="t">' + esc(b.title) + '</h3>' +
+        '<div class="meta"><span>' + esc(b.author) + '</span><span>' + esc(b.category) + '</span><span class="call">' + esc(b.call) + '</span></div>' +
+        '<p class="desc">' + esc(b.description) + '</p>' +
+        (r.why.length ? '<p class="why">Matched on: <b>' + r.why.map(esc).join(", ") + '</b></p>' : '') +
+        '<div><button class="btn small" data-act="similar" data-id="' + esc(b.id) + '">More like this</button></div>' +
+      '</div>' +
+      '<div class="score"><span class="pct">' + pct + '%</span><span class="bar"><i style="width:' + pct + '%"></i></span></div>' +
+    '</li>';
+  }).join("");
+}
+
+function renderHistory(){
+  $("history").innerHTML = borrowed.size
+    ? [...borrowed].map(id => '<li><span>' + esc(byId.get(id).title) + '</span><button class="x" data-act="unborrow" data-id="' + esc(id) + '" aria-label="Remove ' + esc(byId.get(id).title) + '">&times;</button></li>').join("")
+    : '<li class="empty">Nothing yet. Mark books as borrowed in the catalog below.</li>';
+}
+
+function renderCatalog(){
+  const q = $("filter").value.trim().toLowerCase();
+  const rows = BOOKS.filter(b => !q || (b.title + " " + b.author + " " + b.category).toLowerCase().includes(q));
+  $("catalog").innerHTML = rows.length ? rows.map(b =>
+    '<li class="cat"><div class="name">' + esc(b.title) + '<small>' + esc(b.author) + ' &middot; ' + esc(b.category) + ' &middot; <span class="call">' + esc(b.call) + '</span></small></div>' +
+    '<button class="btn small" data-act="toggle" data-id="' + esc(b.id) + '" aria-pressed="' + borrowed.has(b.id) + '">' + (borrowed.has(b.id) ? "Borrowed" : "Mark as borrowed") + '</button></li>'
+  ).join("") : '<li class="empty-state">No book matches that filter.</li>';
+}
+
+function renderAll(){ renderResults(); renderHistory(); renderCatalog(); }
+
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-act]");
+  if (!t) return;
+  const act = t.dataset.act, id = t.dataset.id;
+  if (act === "example"){ $("interests").value = t.dataset.text; similarId = null; renderResults(); }
+  else if (act === "go"){ similarId = null; renderResults(); }
+  else if (act === "clear"){ $("interests").value = ""; borrowed.clear(); similarId = null; renderAll(); }
+  else if (act === "similar"){ similarId = id; renderResults(); window.scrollTo({top: 0, behavior: "smooth"}); }
+  else if (act === "back"){ similarId = null; renderResults(); }
+  else if (act === "toggle"){ borrowed.has(id) ? borrowed.delete(id) : borrowed.add(id); renderHistory(); renderCatalog(); if (!similarId) renderResults(); }
+  else if (act === "unborrow"){ borrowed.delete(id); renderHistory(); renderCatalog(); if (!similarId) renderResults(); }
+});
+$("interests").addEventListener("input", () => { similarId = null; renderResults(); });
+$("filter").addEventListener("input", renderCatalog);
+
+api("/api/books").then(list => {
+  BOOKS = list;
+  byId = new Map(list.map(b => [b.id, b]));
+  renderAll();
+}).catch(() => {
+  $("results").innerHTML = '<li class="empty-state">Could not reach the Python server. Run <code>python server.py</code> and open <b>http://localhost:8000</b>.</li>';
+});
+</script>
+</body>
+</html>
