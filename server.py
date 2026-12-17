@@ -32,6 +32,27 @@ def call_number(book):
 
 CATALOG = [dict(b, call=call_number(b)) for b in BOOKS]
 
+MAX_BODY_BYTES = 10_000
+
+
+def recommend_from_body(raw):
+    """Validate a raw JSON request body and return the recommendation results.
+
+    Shared by the local server and the Vercel serverless function.
+    Raises ValueError (or json.JSONDecodeError) on bad input.
+    """
+    if len(raw) > MAX_BODY_BYTES:
+        raise ValueError("request too large")
+    data = json.loads(raw or b"{}")
+    if not isinstance(data, dict):
+        raise ValueError("bad input")
+    interests = data.get("interests", "")
+    borrowed = data.get("borrowed", [])
+    if not isinstance(interests, str) or not isinstance(borrowed, list):
+        raise ValueError("bad input")
+    borrowed = [str(i) for i in borrowed if str(i) in KNOWN_IDS]
+    return REC.recommend_with_reasons(interests[:200], borrowed, top_n=8)
+
 
 class Handler(BaseHTTPRequestHandler):
     def _send(self, status, body, content_type="application/json; charset=utf-8"):
@@ -56,17 +77,11 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(404, json.dumps({"error": "not found"}))
         try:
             length = int(self.headers.get("Content-Length", 0))
-            if length > 10_000:
+            if length > MAX_BODY_BYTES:
                 raise ValueError("request too large")
-            data = json.loads(self.rfile.read(length) or b"{}")
-            interests = data.get("interests", "")
-            borrowed = data.get("borrowed", [])
-            if not isinstance(interests, str) or not isinstance(borrowed, list):
-                raise ValueError("bad input")
+            results = recommend_from_body(self.rfile.read(length))
         except (ValueError, json.JSONDecodeError):
             return self._send(400, json.dumps({"error": "bad request"}))
-        borrowed = [str(i) for i in borrowed if str(i) in KNOWN_IDS]
-        results = REC.recommend_with_reasons(interests[:200], borrowed, top_n=8)
         self._send(200, json.dumps({"results": results}))
 
     def log_message(self, fmt, *args):  # quieter console
